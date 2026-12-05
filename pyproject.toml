@@ -1,0 +1,33 @@
+[build-system]
+requires = ["flit_core >=3.2,<4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "ecommerce_delivery_risk_prediction"
+version = "0.0.1"
+description = "Machine Learning project for predicting late e-commerce deliveries"
+authors = [
+  { name = "Rehab Nader" },
+]
+
+readme = "README.md"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    
+]
+requires-python = "~=3.12.0"
+
+
+[tool.ruff]
+line-length = 99
+src = ["ecommerce_delivery_risk_prediction"]
+include = ["pyproject.toml", "ecommerce_delivery_risk_prediction/**/*.py"]
+extend-exclude = [".pixi"]
+
+[tool.ruff.lint]
+extend-select = ["I"]  # Add import sorting
+
+[tool.ruff.lint.isort]
+known-first-party = ["ecommerce_delivery_risk_prediction"]
+force-sort-within-sections = true
+
