@@ -5,6 +5,7 @@ matplotlib
 notebook
 numpy
 pandas
+seaborn
 pip
 pytest
 python-dotenv
