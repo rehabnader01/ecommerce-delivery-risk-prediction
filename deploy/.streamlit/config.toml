@@ -1,0 +1,16 @@
+# DeliverIQ front-end theme. Streamlit reads this file from .streamlit/ next to
+# the app, so the dashboard looks the same wherever the repo is cloned.
+#
+# The palette is sampled from the project's defense deck, so the demo and the
+# slides read as one piece of work: one teal accent, near-black body text, white
+# page, a light grey panel surface.
+#
+# The accent is deliberately NOT red or green by accident: on the page, #C92A33
+# always means late or raises risk, and #73A89A always means on-time or lowers
+# risk. Both tabs use exactly those two, and the muted grey is only for captions.
+[theme]
+primaryColor = "#73A89A"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F6F5F5"
+textColor = "#251F21"
+font = "sans serif"
