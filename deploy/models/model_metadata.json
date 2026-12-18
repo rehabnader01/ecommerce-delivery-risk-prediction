@@ -1,0 +1,58 @@
+{
+  "model_name": "logistic_regression",
+  "feature_configuration": "reduced: 18 features, 17 numeric and 1 categorical",
+  "preprocessing": "scaled_one_hot",
+  "target": {
+    "column": "delivery_risk",
+    "positive_class": "Late",
+    "positive_value": 1,
+    "negative_class": "On-time"
+  },
+  "training_rows": 77448,
+  "training_partitions": [
+    "train",
+    "validation"
+  ],
+  "trained_at": "2026-12-18T14:51:39+00:00",
+  "features": [
+    "item_count",
+    "unique_products",
+    "unique_sellers",
+    "unique_categories",
+    "total_price",
+    "total_freight_value",
+    "total_product_weight",
+    "average_product_weight",
+    "total_product_volume",
+    "average_product_volume",
+    "seller_states",
+    "purchase_hour",
+    "purchase_day_of_week",
+    "purchase_month",
+    "purchase_day",
+    "approval_delay_minutes",
+    "estimated_delivery_days",
+    "customer_state"
+  ],
+  "feature_count": 18,
+  "validation_metrics": {
+    "average_precision": 0.1901,
+    "roc_auc": 0.6531,
+    "precision": 0.2217,
+    "recall": 0.395,
+    "f1": 0.284,
+    "threshold": 0.5961,
+    "validation_rows": 20727,
+    "late_prevalence": 0.107
+  },
+  "decision_threshold": 0.5961,
+  "threshold_note": "The threshold maximises F1 on the validation split. It is not a cost-optimal operating point: that requires the relative business costs of false positives and false negatives.",
+  "versions": {
+    "python": "3.12.2",
+    "scikit-learn": "1.10.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "joblib": "1.6.0"
+  },
+  "holdout_note": "No untouched holdout: the test partition was opened once in model-training.ipynb (05)."
+}
