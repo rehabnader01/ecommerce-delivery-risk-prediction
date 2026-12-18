@@ -17,3 +17,16 @@ kagglehub
 xgboost>=2.0
 catboost>=1.2
 -e .
+# API and serving
+fastapi
+uvicorn
+jinja2
+python-multipart
+
+# Frontend
+streamlit
+requests
+altair
+
+# API testing
+httpx
