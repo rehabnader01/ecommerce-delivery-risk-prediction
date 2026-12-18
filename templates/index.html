@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Late delivery risk</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2.5rem 1.25rem 4rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f6f8;
+      color: #1b1f24;
+      line-height: 1.45;
+    }
+    main { max-width: 880px; margin: 0 auto; }
+    h1 { font-size: 1.6rem; margin: 0 0 .35rem; }
+    h2 { font-size: 1.05rem; margin: 1.5rem 0 .6rem; }
+    .lead { margin: 0 0 1.75rem; color: #5a6472; max-width: 60ch; }
+    form {
+      background: #fff;
+      border: 1px solid #e2e5ea;
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 1rem 1.25rem;
+    }
+    label { display: flex; flex-direction: column; gap: .35rem; font-size: .85rem; }
+    label > span { color: #3d4652; font-weight: 600; }
+    input, select {
+      font: inherit;
+      font-size: .95rem;
+      padding: .5rem .6rem;
+      border: 1px solid #ccd2da;
+      border-radius: 8px;
+      background: #fff;
+      color: inherit;
+    }
+    input:focus, select:focus { outline: 2px solid #2f6fed; outline-offset: 1px; border-color: #2f6fed; }
+    .field-error { color: #b42318; font-size: .78rem; font-style: normal; }
+    button {
+      margin-top: 1.5rem;
+      font: inherit;
+      font-weight: 600;
+      padding: .7rem 1.4rem;
+      border: 0;
+      border-radius: 9px;
+      background: #2f6fed;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover { background: #2559c4; }
+    .result {
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.75rem;
+      border: 1px solid;
+    }
+    .result.risk { background: #fff1f0; border-color: #f3b7b1; }
+    .result.safe { background: #eefaf1; border-color: #b2dfc0; }
+    .result .score { font-size: 2.2rem; font-weight: 700; margin: 0; letter-spacing: -.02em; }
+    .result .reading { margin: .35rem 0 1rem; }
+    .result dl { display: flex; flex-wrap: wrap; gap: .35rem 2rem; margin: 0; }
+    .result dt { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: #5a6472; }
+    .result dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .banner {
+      margin: 0 0 1.25rem;
+      padding: .7rem 1rem;
+      border-radius: 9px;
+      background: #fff4e5;
+      border: 1px solid #f0cf9a;
+      font-size: .9rem;
+    }
+    .reasons { list-style: none; margin: 0; padding: 0; }
+    .reason {
+      display: grid;
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 4.5rem;
+      align-items: center;
+      gap: .6rem;
+      padding: .3rem 0;
+      font-size: .9rem;
+    }
+    .reason-name { color: #3d4652; overflow-wrap: anywhere; }
+    .reason-name em { font-style: normal; color: #6b7280; }
+    .reason-bar {
+      display: block;
+      height: .85rem;
+      background: #e6e9ee;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .reason-bar > span { display: block; height: 100%; border-radius: 999px; }
+    .reason.increases .reason-bar > span { background: #c0392b; }
+    .reason.decreases .reason-bar > span { background: #1e8449; }
+    .reason.neutral .reason-bar > span { background: #9aa5b1; }
+    .reason-value {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: #3d4652;
+    }
+    .note { margin: .5rem 0 0; font-size: .82rem; color: #5a6472; max-width: 62ch; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Late delivery risk</h1>
+    <p class="lead">
+      Enter one order. The saved pipeline handles every preprocessing step, so the
+      numbers you type here are the raw features.
+    </p>
+
+    {% if result %}
+    <section class="result {{ 'risk' if result.decision else 'safe' }}">
+      <p class="score">{{ "%.1f"|format(result.score * 100) }}%</p>
+      <p class="reading">{{ result.reading }}</p>
+      <dl>
+        <div>
+          <dt>Raw score</dt>
+          <dd>{{ "%.4f"|format(result.score) }}</dd>
+        </div>
+        <div>
+          <dt>Threshold</dt>
+          <dd>{{ result.threshold }}</dd>
+        </div>
+        <div>
+          <dt>Decision</dt>
+          <dd>{{ "Flagged" if result.decision else "Not flagged" }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    {% if reasons %}
+    <h2>Why this score</h2>
+    <ul class="reasons">
+      {% for reason in reasons %}
+      <li class="reason {{ reason.direction }}">
+        <span class="reason-name">{{ reason.label }} <em>{{ reason.value }}</em></span>
+        <span class="reason-bar"><span style="width: {{ reason.pct }}%"></span></span>
+        <span class="reason-value">{{ "%+.3f"|format(reason.contribution) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="note">
+      Each bar is one field's exact share of the model's score: the longer the bar,
+      the more that field moved this order. Positive shares pushed the order toward
+      the flagged class, negative shares pushed it away.
+      {% if result.intercept is not none and result.logit is not none %}
+      The model starts from a baseline of {{ "%+.4f"|format(result.intercept) }}, and
+      all 18 shares added to it give the logit {{ "%+.4f"|format(result.logit) }},
+      which is exactly the score above.
+      {% endif %}
+    </p>
+    {% elif result.explanation_note %}
+    <p class="banner">{{ result.explanation_note }}</p>
+    {% endif %}
+    {% endif %}
+
+    {% if errors %}
+    <p class="banner">
+      {%- if errors.get("form") %}
+      {{ errors["form"] }}
+      {%- else %}
+      {{ errors|length }} field{{ "" if errors|length == 1 else "s" }} {{ "needs" if errors|length == 1 else "need" }} fixing before this order can be scored.
+      {%- endif %}
+    </p>
+    {% endif %}
+
+    <form method="post" action="/">
+      <div class="grid">
+        {% for field in fields %}
+        <label for="{{ field.name }}">
+          <span>{{ field.label }}</span>
+          {% if field.kind == "state" %}
+          <select id="{{ field.name }}" name="{{ field.name }}">
+            {% for state in states %}
+            <option value="{{ state }}"{% if values.get(field.name) == state %} selected{% endif %}>{{ state }}</option>
+            {% endfor %}
+          </select>
+          {% else %}
+          <input
+            id="{{ field.name }}"
+            name="{{ field.name }}"
+            type="number"
+            step="{{ field.step }}"
+            {%- if field.min is not none %} min="{{ field.min }}"{% endif %}
+            {%- if field.max is not none %} max="{{ field.max }}"{% endif %}
+            value="{{ values.get(field.name, field.default) }}"
+            required>
+          {% endif %}
+          {% if errors.get(field.name) %}<em class="field-error">{{ errors[field.name] }}</em>{% endif %}
+        </label>
+        {% endfor %}
+      </div>
+      <button type="submit">Score this order</button>
+    </form>
+  </main>
+</body>
+</html>
