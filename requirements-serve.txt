@@ -1,0 +1,28 @@
+# Runtime dependencies for the DeliverIQ image: the FastAPI scoring service
+# (app.py) and the Streamlit dashboard (streamlit_app.py).
+#
+# Nothing here is needed only for training, notebooks or tests, so this list is
+# deliberately shorter than requirements.txt. Install it on its own with:
+#     pip install -r requirements-serve.txt
+#
+# scikit-learn carries a lower bound rather than an exact pin on purpose. The
+# saved pipeline in models/ was pickled by scikit-learn 1.10, and app.py
+# restores the one attribute 1.10 removed so the artifact also loads on older
+# releases. An exact pin would break the build the moment PyPI drops that
+# version; a lower bound keeps the image buildable, and on a machine that has
+# the version the model was trained with it uses exactly that.
+
+fastapi
+uvicorn[standard]
+pydantic
+jinja2
+python-multipart
+
+scikit-learn>=1.7.2,<2
+pandas>=2.2,<4
+numpy>=2,<3
+joblib
+
+streamlit
+altair
+requests
