@@ -1,0 +1,26 @@
+# Keep the build context to the files the image runs. The Dockerfile copies
+# the rest explicitly, so this list mainly keeps the upload small.
+
+data/
+notebooks/
+*.ipynb
+.ipynb_checkpoints/
+
+reports/
+tests/
+docs/
+references/
+deploy/
+
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+.git/
+.gitignore
+.gitattributes

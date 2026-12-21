@@ -447,6 +447,20 @@ def top_reasons(result: dict, limit: int = 5) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
+def _restore_removed_attributes(pipeline) -> None:
+    """Make a pipeline pickled by a newer scikit-learn usable on an older one.
+
+    scikit-learn 1.10 removed ``LogisticRegression.multi_class``, so an artifact
+    it saved loads here with the attribute missing and ``predict_proba`` raises
+    AttributeError. The attribute only ever chose the multiclass strategy, and a
+    two-class model has none to choose, so restoring the old default is enough
+    for the pipeline to score again. Nothing else about the fitted model changes.
+    """
+    final = pipeline[-1] if hasattr(pipeline, "__getitem__") else pipeline
+    if type(final).__name__ == "LogisticRegression" and not hasattr(final, "multi_class"):
+        final.multi_class = "auto"
+
+
 def load_model() -> None:
     """Load the pipeline and its metadata once, or raise a clear startup error."""
     for path in (MODEL_PATH, METADATA_PATH):
@@ -474,6 +488,7 @@ def load_model() -> None:
         )
 
     pipeline = joblib.load(MODEL_PATH)
+    _restore_removed_attributes(pipeline)
 
     fitted = getattr(pipeline, "n_features_in_", None)
     if fitted is not None and fitted != len(features):
